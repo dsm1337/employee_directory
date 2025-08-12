@@ -12,6 +12,54 @@ class Employee:
         self.date_of_birth = self._parse_date(date_of_birth)
         self.gender = gender.strip().capitalize()
 
+    @classmethod
+    def create_table(cls, conn, cur):
+        cur.execute('''
+            CREATE TABLE IF NOT EXISTS employee_directory (
+                id SERIAL PRIMARY KEY,
+                full_name VARCHAR(150) NOT NULL,
+                date_of_birth DATE NOT NULL,
+                gender VARCHAR(6) CHECK (gender IN ('Male', 'Female'))
+            );
+        ''')
+        conn.commit()
+
+    @classmethod
+    def get_all_unique_name_date(cls, cur):
+        cur.execute('''
+            SELECT DISTINCT ON (full_name, date_of_birth)
+            full_name, date_of_birth, gender
+            FROM employee_directory
+            ORDER BY full_name, date_of_birth;
+        ''')
+        res = cur.fetchall()
+        return [Employee(*record) for record in res]
+
+    @classmethod
+    def send_multiple_objects(cls, conn, cur, records):
+        cur.executemany(
+            '''
+                INSERT INTO employee_directory
+                (full_name, date_of_birth, gender)
+                VALUES (%s, %s, %s)
+            ''',
+            (
+                (record.full_name, record.date_of_birth, record.gender)
+                for record in records
+            )
+        )
+        conn.commit()
+
+    @classmethod
+    def get_males_with_F_surname(cls, cur):
+        cur.execute('''
+            SELECT full_name, date_of_birth, gender
+            FROM employee_directory
+            WHERE gender = 'Male' and full_name LIKE 'F%';
+        ''')
+        res = cur.fetchall()
+        return [Employee(*record) for record in res]
+
     def _parse_date(self, value: Union[str, date, datetime]) -> date:
 
         if isinstance(value, datetime):
@@ -26,7 +74,8 @@ class Employee:
     def send_to_db(self, conn, cur):
         cur.execute(
             '''
-                INSERT INTO employee_directory (full_name, date_of_birth, gender)
+                INSERT INTO employee_directory
+                (full_name, date_of_birth, gender)
                 VALUES (%s, %s, %s);
             ''', (self.full_name, self.date_of_birth, self.gender)
         )
@@ -56,55 +105,3 @@ class DBManager:
             DROP TABLE employee_directory;
         ''')
         self.conn.commit()
-
-    def create_table(self):
-        self.cur.execute('''
-            CREATE TABLE IF NOT EXISTS employee_directory (
-                id SERIAL PRIMARY KEY,
-                full_name VARCHAR(150) NOT NULL,
-                date_of_birth DATE NOT NULL,
-                gender VARCHAR(6) CHECK (gender IN ('Male', 'Female'))
-            );
-        ''')
-        # self.cur.execute('''
-        #     ALTER TABLE employee_directory DROP CONSTRAINT IF EXISTS employee_directory_gender_check;
-        #     ALTER TABLE employee_directory ADD CONSTRAINT employee_directory_gender_check CHECK (gender IN ('Male', 'Female'));
-        # ''')
-        self.conn.commit()
-
-    def get_all_unique_name_date(self):
-        self.cur.execute('''
-            SELECT DISTINCT ON (full_name, date_of_birth) full_name, date_of_birth, gender
-            FROM employee_directory
-            ORDER BY full_name;
-        ''')
-        res = self.cur.fetchall()
-        employees = [Employee(*record) for record in res]
-        for employee in employees:
-            print(
-                f'ФИО: {employee.full_name}, '
-                f'Дата рождения: {employee.date_of_birth}, '
-                f'Пол: {employee.gender}, Возраст: {employee.get_age()}'
-            )
-
-    def send_multiple_objects(self, records):
-        self.cur.executemany(
-            '''
-                INSERT INTO employee_directory (full_name, date_of_birth, gender)
-                VALUES (%s, %s, %s)
-            ''',
-            [
-                (record.full_name, record.date_of_birth, record.gender)
-                for record in records
-            ]
-        )
-        self.conn.commit()
-
-    def get_males_with_F_surname(self):
-        self.cur.execute('''
-            SELECT full_name, date_of_birth, gender
-            FROM employee_directory
-            WHERE gender = 'Male' and full_name LIKE 'F%';
-        ''')
-        res = self.cur.fetchall()
-        return res

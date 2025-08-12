@@ -1,5 +1,5 @@
 from random import randint
-from datetime import datetime, date, timedelta
+from datetime import date, timedelta
 
 from db_manager import Employee
 
