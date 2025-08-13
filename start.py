@@ -35,13 +35,9 @@ if 'results' not in os.listdir():
     os.mkdir('results')
 
 args = sys.argv[1:]
-print(args)
 
 start_time = time()
 match(int(args[0])):
-    case 0:
-        print('Удаление таблицы')
-        db_manager.drop_table()
     case 1:
         print('Создание таблицы')
         Employee.create_table(conn, cur)
@@ -61,7 +57,7 @@ match(int(args[0])):
                     age=record.get_age()
                 ) for record in res
             )
-    case 4: 
+    case 4:
         print('Заполнение таблицы 1000000 записей')
         ll = get_rand_employes() + get_males_F_surname_employees()
         females = 0
@@ -81,7 +77,6 @@ match(int(args[0])):
     case 5:
         print('Выборка из таблицы пол мужской и фамилия с \'F\'')
         res = Employee.get_males_with_F_surname(cur)
-        print(res[:20])
         with open('results/F_males_result.txt', 'w') as f:
             f.writelines(
                 EMPLOYEE_INFO.format(
@@ -93,10 +88,5 @@ match(int(args[0])):
                 for record in res
             )
 
-print(f'Затраченное время: {time() - start_time} с')
-cur.execute('''
-    SELECT * FROM employee_directory;
-''')
-print(cur.fetchall()[:10])
-
+print(f'Затраченное время: {time() - start_time} с.')
 conn.close()

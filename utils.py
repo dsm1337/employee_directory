@@ -5,17 +5,20 @@ from db_manager import Employee
 
 
 def get_list_names(file_path: str) -> list[str]:
+    '''Получение списка имен'''
     with open(file_path, 'r') as f:
         res = f.read().split()
     return res
 
 
 def random_date(start: date, end: date) -> date:
+    '''Генерация случайной даты в диапазоне'''
     days_range = (end - start).days
     return start + timedelta(days=randint(0, days_range))
 
 
 def get_rand_employes(amount: int = 1_000_000) -> list[Employee]:
+    '''Генерация списка сотрудников'''
     male_names = get_list_names('male_names.txt')
     female_names = get_list_names('female_names.txt')
     min_length_names = min(len(male_names), len(female_names)) - 1
@@ -45,6 +48,7 @@ def get_rand_employes(amount: int = 1_000_000) -> list[Employee]:
 
 
 def get_males_F_surname_employees(amount: int = 100):
+    '''Генерация сотрудников мужчин с фамилией на F'''
     names = get_list_names('male_names.txt')
     surnames = get_list_names('surnames_F.txt')
     birth_dates = [
